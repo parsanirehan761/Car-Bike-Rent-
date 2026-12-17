@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F4F6F8">
+    <meta name="description" content="DRIVE ELITE — Exclusive luxury Cars & Bikes rental management platform with smart booking, live availability, and concierge fleet service.">
+    <title>DRIVE ELITE — Luxury Cars & Bikes Rental Platform</title>
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="shortcut icon" href="https://i.postimg.cc/gcZdykyW/jeep.png">
+
+    <!-- Luxury Typography & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Animation, Smooth Scroll, Charts & Backend SDKs (graceful offline fallback) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script defer src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Modular Application Scripts -->
+    <script defer src="js/i18n.js"></script>
+    <script defer src="js/data.js"></script>
+    <script defer src="js/supabase-client.js"></script>
+    <script defer src="js/store.js"></script>
+    <script defer src="js/animations.js"></script>
+    <script defer src="js/ui-landing.js"></script>
+    <script defer src="js/ui-catalog.js"></script>
+    <script defer src="js/ui-booking.js"></script>
+    <script defer src="js/ui-dashboard.js"></script>
+    <script defer src="js/ui-admin.js"></script>
+    <script defer src="main.js"></script>
+</head>
+<body>
+    <!-- Premium Loading Screen -->
+    <div id="preloader" class="preloader" aria-hidden="true">
+        <div class="preloader-inner">
+            <div class="preloader-emblem">
+                <img src="https://i.postimg.cc/gcZdykyW/jeep.png" alt="Drive Elite Emblem">
+                <div class="preloader-ring"></div>
+            </div>
+            <div class="preloader-brand">DRIVE <span>ELITE</span></div>
+            <div class="preloader-bar"><span class="preloader-progress"></span></div>
+            <p class="preloader-caption">Preparing Concierge Fleet...</p>
+        </div>
+    </div>
+
+    <!-- Custom Cursor (Desktop Pointer Only) -->
+    <div id="custom-cursor" class="custom-cursor" aria-hidden="true"></div>
+    <div id="custom-cursor-ring" class="custom-cursor-ring" aria-hidden="true"></div>
+
+    <!-- Top Navigation Header -->
+    <header id="main-header" class="glass-header">
+        <div class="header-left">
+            <a href="#home" class="logo" data-route="landing" aria-label="DRIVE ELITE Home">
+                <img src="https://i.postimg.cc/gcZdykyW/jeep.png" alt="Drive Elite logo">
+                <div class="logo-wordmark">
+                    <span class="brand-title">DRIVE <strong>ELITE</strong></span>
+                    <span class="brand-sub">CARS &amp; BIKES CONCIERGE</span>
+                </div>
+            </a>
+        </div>
+
+        <nav aria-label="Primary Navigation">
+            <ul class="navbar" id="primary-navbar">
+                <li><a href="#home" data-route="landing" data-scroll="home" data-i18n="nav.home">Home</a></li>
+                <li><a href="#/catalog" data-route="catalog" data-i18n="nav.fleet">Fleet</a></li>
+                <li><a href="#ride" data-route="landing" data-scroll="ride" data-i18n="nav.howItWorks">Ride</a></li>
+                <li><a href="#services" data-route="landing" data-scroll="services" data-i18n="nav.deals">Deals</a></li>
+                <li><a href="#reviews" data-route="landing" data-scroll="reviews" data-i18n="nav.reviews">Reviews</a></li>
+                <li><a href="#/compare" data-route="compare" class="nav-compare-link"><span data-i18n="nav.compare">Compare</span> <span class="badge-pill" id="nav-compare-count">0</span></a></li>
+                <li><a href="#contact" data-route="landing" data-scroll="contact" data-i18n="nav.contact">Support</a></li>
+            </ul>
+        </nav>
+
+        <div class="header-actions">
+            <!-- Environment / Mode Status Pill -->
+            <button type="button" id="mode-indicator-btn" class="mode-pill" title="Backend & Demo Mode Configuration">
+                <span class="status-dot"></span>
+                <span id="mode-indicator-label">Demo Mode</span>
+            </button>
+
+            <!-- Language Selector -->
+            <div class="lang-select-wrap">
+                <i class="ri-global-line" aria-hidden="true"></i>
+                <select id="language-select" aria-label="Select Language">
+                    <option value="en">EN</option>
+                    <option value="es">ES</option>
+                    <option value="fr">FR</option>
+                    <option value="ar">AR</option>
+                </select>
+            </div>
+
+            <!-- Dark / Light Mode Toggle -->
+            <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle Dark and Light Mode" title="Toggle Theme">
+                <i class="ri-sun-line" id="theme-icon"></i>
+            </button>
+
+            <!-- PWA Install Button (hidden until available or manual guide) -->
+            <button type="button" id="pwa-install-btn" class="icon-btn" aria-label="Install App" title="Install DRIVE ELITE App">
+                <i class="ri-download-cloud-2-line"></i>
+            </button>
+
+            <!-- Emergency SOS Shortcut -->
+            <button type="button" id="sos-trigger-btn" class="icon-btn danger-subtle" aria-label="Emergency Assistance" title="24/7 Roadside Assistance">
+                <i class="ri-alarm-warning-line"></i>
+            </button>
+
+            <!-- Auth / User Menu -->
+            <div class="header-btn" id="header-auth-controls">
+                <a href="#auth-signup" class="sign-up btn-ghost" id="btn-open-signup" data-i18n="auth.signUp">Sign Up</a>
+                <a href="#auth-signin" class="sign-in btn-gold" id="btn-open-signin" data-i18n="auth.signIn">Sign In</a>
+            </div>
+
+            <div class="user-menu-wrap hidden" id="header-user-controls">
+                <button type="button" class="user-pill" id="btn-user-menu">
+                    <span class="user-avatar" id="header-user-avatar">DE</span>
+                    <span class="user-pill-meta">
+                        <strong id="header-user-name">Guest</strong>
+                        <small id="header-user-role">Member</small>
+                    </span>
+                    <i class="ri-arrow-down-s-line"></i>
+                </button>
+                <div class="user-dropdown glass-card hidden" id="user-dropdown">
+                    <a href="#/dashboard" data-route="dashboard" id="dropdown-dashboard-link"><i class="ri-dashboard-line"></i> Customer Dashboard</a>
+                    <a href="#/admin" data-route="admin" id="dropdown-admin-link" class="hidden"><i class="ri-shield-star-line"></i> Admin Control Center</a>
+                    <a href="#/dashboard/wishlist" id="dropdown-wishlist-link"><i class="ri-heart-3-line"></i> Wishlist (<span id="dropdown-wishlist-count">0</span>)</a>
+                    <a href="#/dashboard/bookings" id="dropdown-bookings-link"><i class="ri-calendar-check-line"></i> My Bookings</a>
+                    <button type="button" id="btn-backend-settings"><i class="ri-database-2-line"></i> Supabase / Backend</button>
+                    <hr>
+                    <button type="button" id="btn-logout" class="text-danger"><i class="ri-logout-box-r-line"></i> Logout</button>
+                </div>
+            </div>
+
+            <i class='bx bx-menu' id="menu-icon" role="button" tabindex="0" aria-label="Toggle Navigation Menu"></i>
+        </div>
+    </header>
+
+    <!-- Main SPA Viewport -->
+    <main id="app-main">
+        <!-- ===================== VIEW: LANDING PAGE ===================== -->
+        <div id="view-landing" class="app-view active">
+            <!-- Hero Section -->
+            <section class="home hero-section" id="home">
+                <div class="hero-bg-layers" aria-hidden="true">
+                    <div class="hero-gradient-orb orb-1"></div>
+                    <div class="hero-gradient-orb orb-2"></div>
+                    <div class="hero-gradient-orb orb-3"></div>
+                    <div class="hero-grid-overlay"></div>
+                    <div class="floating-badge float-1"><i class="ri-shield-check-line"></i> Insured Concierge Fleet</div>
+                    <div class="floating-badge float-2"><i class="ri-flashlight-line"></i> Instant Keyless Handover</div>
+                </div>
+
+                <div class="hero-content-grid">
+                    <div class="text hero-copy">
+                        <div class="hero-eyebrow">
+                            <span class="gold-line"></span>
+                            <span data-i18n="hero.eyebrow">CURATED AUTOMOTIVE &amp; SUPERBIKE CONCIERGE</span>
+                        </div>
+                        <h1 data-i18n="hero.headline"><span>Drive Beyond</span> <br>Ordinary Roads</h1>
+                        <p data-i18n="hero.subcopy">Command bespoke luxury cars, grand tourers, and championship superbikes with seamless instant booking and white-glove delivery.</p>
+
+                        <div class="hero-cta-row">
+                            <button type="button" class="btn-gold magnetic-btn" id="hero-explore-btn" data-route="catalog">
+                                <span data-i18n="hero.exploreBtn">Explore Luxury Fleet</span>
+                                <i class="ri-arrow-right-up-line"></i>
+                            </button>
+                            <button type="button" class="btn-outline magnetic-btn" id="hero-book-btn">
+                                <i class="ri-calendar-2-line"></i>
+                                <span data-i18n="hero.quickBookBtn">Book Instant Ride</span>
+                            </button>
+                        </div>
+
+                        <div class="hero-stats-row">
+                            <div class="hero-stat">
+                                <strong class="counter" data-target="150">0</strong><span>+</span>
+                                <small>Exotic Cars &amp; Bikes</small>
+                            </div>
+                            <div class="hero-stat">
+                                <strong class="counter" data-target="12">0</strong><span>+</span>
+                                <small>Prime City Hubs</small>
+                            </div>
+                            <div class="hero-stat">
+                                <strong class="counter" data-target="99">0</strong><span>%</span>
+                                <small>Concierge Satisfaction</small>
+                            </div>
+                        </div>
+
+                        <div class="app-stores">
+                            <button type="button" class="store-badge-btn" id="hero-ios-btn" title="Install Web App on iOS">
+                                <img src="https://i.postimg.cc/tRY8QX2M/ios.png" alt="iOS App">
+                            </button>
+                            <button type="button" class="store-badge-btn" id="hero-android-btn" title="Install Web App on Android">
+                                <img src="https://i.postimg.cc/2yRQKFHm/android.png" alt="Android App">
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="hero-visual">
+                        <div class="hero-showcase-card glass-card">
+                            <div class="showcase-media">
+                                <img id="hero-showcase-img" src="https://i.postimg.cc/DZSFDFRq/car6.jpg" alt="Featured Luxury Vehicle">
+                                <span class="showcase-tag"><i class="ri-vip-crown-2-line"></i> Flagship Selection</span>
+                            </div>
+                            <div class="showcase-meta">
+                                <div>
+                                    <small id="hero-showcase-cat">Porsche • Sports Coupe</small>
+                                    <h3 id="hero-showcase-title">Porsche 718 Cayman GT4</h3>
+                                </div>
+                                <div class="showcase-price">
+                                    <strong id="hero-showcase-price">₹33,000</strong>
+                                    <span>/day</span>
+                                </div>
+                            </div>
+                            <div class="showcase-controls">
+                                <button type="button" class="pill-switch active" data-hero-type="car">Flagship Car</button>
+                                <button type="button" class="pill-switch" data-hero-type="bike">Flagship Superbike</button>
+                                <button type="button" class="btn-gold-sm" id="hero-showcase-book">Reserve Now</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Smart Vehicle Search Dock -->
+                <div class="form-container smart-search-dock">
+                    <form id="hero-search-form" class="glass-card">
+                        <div class="input-box">
+                            <span><i class="ri-steering-2-line"></i> <label for="search-vtype" data-i18n="search.type">Vehicle Type</label></span>
+                            <select id="search-vtype">
+                                <option value="all">All (Cars &amp; Bikes)</option>
+                                <option value="car">Luxury Cars</option>
+                                <option value="bike">Premium Bikes</option>
+                            </select>
+                        </div>
+                        <div class="input-box">
+                            <span><i class="ri-map-pin-line"></i> <label for="search-location" data-i18n="search.location">Pickup Location</label></span>
+                            <select id="search-location"></select>
+                        </div>
+                        <div class="input-box">
+                            <span><i class="ri-calendar-event-line"></i> <label for="search-pickup-dt" data-i18n="search.pickup">Pickup Date &amp; Time</label></span>
+                            <input type="datetime-local" id="search-pickup-dt" required>
+                        </div>
+                        <div class="input-box">
+                            <span><i class="ri-calendar-check-line"></i> <label for="search-return-dt" data-i18n="search.return">Return Date &amp; Time</label></span>
+                            <input type="datetime-local" id="search-return-dt" required>
+                        </div>
+                        <div class="input-box">
+                            <span><i class="ri-currency-line"></i> <label for="search-price" data-i18n="search.price">Max Daily Rate (INR)</label></span>
+                            <select id="search-price">
+                                <option value="all">Any Budget (INR)</option>
+                                <option value="8500">Up to ₹8,500/day</option>
+                                <option value="17000">Up to ₹17,000/day</option>
+                                <option value="30000">Up to ₹30,000/day</option>
+                                <option value="55000">Up to ₹55,000/day</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-gold magnetic-btn" data-i18n="search.submit">
+                            <i class="ri-search-2-line"></i> Check Availability
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Vehicle Categories -->
+            <section class="categories-section" id="categories">
+                <div class="heading">
+                    <span>Curated Segments</span>
+                    <h1>Explore Cars &amp; Bikes Categories</h1>
+                </div>
+                <div class="category-tabs-bar">
+                    <button type="button" class="tab-btn active" data-cat-tab="car"><i class="ri-roadster-line"></i> Car Categories (8)</button>
+                    <button type="button" class="tab-btn" data-cat-tab="bike"><i class="ri-motorbike-line"></i> Bike Categories (8)</button>
+                </div>
+                <div id="landing-categories-grid" class="categories-grid"></div>
+            </section>
+
+            <!-- Featured Cars -->
+            <section class="fleet-section" id="featured-cars">
+                <div class="section-header-split">
+                    <div class="heading left">
+                        <span>Four-Wheel Excellence</span>
+                        <h1>Featured Luxury Cars</h1>
+                    </div>
+                    <button type="button" class="btn-outline" data-catalog-filter="car">View All Cars <i class="ri-arrow-right-line"></i></button>
+                </div>
+                <div id="landing-featured-cars" class="vehicle-grid"></div>
+            </section>
+
+            <!-- Featured Bikes -->
+            <section class="fleet-section alt-bg" id="featured-bikes">
+                <div class="section-header-split">
+                    <div class="heading left">
+                        <span>Two-Wheel Adrenaline</span>
+                        <h1>Featured Motorcycles &amp; Superbikes</h1>
+                    </div>
+                    <button type="button" class="btn-outline" data-catalog-filter="bike">View All Bikes <i class="ri-arrow-right-line"></i></button>
+                </div>
+                <div id="landing-featured-bikes" class="vehicle-grid"></div>
+            </section>
+
+            <!-- Popular Vehicles -->
+            <section class="fleet-section" id="popular-vehicles">
+                <div class="section-header-split">
+                    <div class="heading left">
+                        <span>Most Reserved</span>
+                        <h1>Popular Fleet Picks</h1>
+                    </div>
+                    <button type="button" class="btn-outline" data-route="catalog">Browse Full Catalog <i class="ri-arrow-right-line"></i></button>
+                </div>
+                <div id="landing-popular-grid" class="vehicle-grid"></div>
+            </section>
+
+            <!-- Special Offers & Discounts -->
+            <section class="offers-section alt-bg" id="offers">
+                <div class="heading">
+                    <span>Exclusive Privileges</span>
+                    <h1>Special Offers &amp; VIP Promo Codes</h1>
+                </div>
+                <div id="landing-offers-grid" class="offers-grid"></div>
+            </section>
+
+            <!-- How It Works (Preserved #ride section) -->
+            <section class="ride" id="ride">
+                <div class="heading">
+                    <span>How It Works</span>
+                    <h1>Reserve Your Machine in 3 Effortless Steps</h1>
+                </div>
+                <div class="ride-container">
+                    <div class="box glass-card">
+                        <div class="step-num">01</div>
+                        <i class="ri-map-2-line"></i>
+                        <h2>Choose Location &amp; Vehicle</h2>
+                        <p>Browse our inspected Cars &amp; Bikes by city hub, category, performance tier, and live availability.</p>
+                    </div>
+                    <div class="box glass-card">
+                        <div class="step-num">02</div>
+                        <i class="ri-calendar-line"></i>
+                        <h2>Pick Dates &amp; Verify</h2>
+                        <p>Select your pickup and return schedule, apply VIP promo codes, and complete instant document verification.</p>
+                    </div>
+                    <div class="box glass-card">
+                        <div class="step-num">03</div>
+                        <i class="ri-bookmark-line"></i>
+                        <h2>Confirm &amp; Drive Elite</h2>
+                        <p>Receive your digital invoice, contactless pickup checklist, and 24/7 concierge support for the road ahead.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Why Choose Us + Interactive Availability Calendar Preview -->
+            <section class="why-section alt-bg" id="why-us">
+                <div class="heading">
+                    <span>The Drive Elite Standard</span>
+                    <h1>Why Discerning Drivers Choose Us</h1>
+                </div>
+                <div class="why-layout">
+                    <div class="why-pillars">
+                        <div class="pillar-card glass-card">
+                            <i class="ri-shield-star-line"></i>
+                            <h3>Zero Hidden Fees</h3>
+                            <p>Transparent daily, weekly, and monthly rates with clear security deposits and itemized digital invoices.</p>
+                        </div>
+                        <div class="pillar-card glass-card">
+                            <i class="ri-tools-line"></i>
+                            <h3>Track-Grade Maintenance</h3>
+                            <p>Every car and superbike passes a 40-point diagnostic inspection before every handover.</p>
+                        </div>
+                        <div class="pillar-card glass-card">
+                            <i class="ri-customer-service-2-line"></i>
+                            <h3>24/7 Concierge &amp; SOS</h3>
+                            <p>Instant roadside assistance, rental extensions, and helmet/gear inclusion for every bike rental.</p>
+                        </div>
+                        <div class="pillar-card glass-card">
+                            <i class="ri-award-line"></i>
+                            <h3>Loyalty &amp; Referrals</h3>
+                            <p>Earn Elite Points on every mile and unlock tier upgrades plus referral credits for friends.</p>
+                        </div>
+                    </div>
+
+                    <div class="calendar-preview glass-card">
+                        <div class="cal-head">
+                            <h3><i class="ri-calendar-todo-line"></i> Live Fleet Availability Preview</h3>
+                            <select id="landing-cal-vehicle" aria-label="Select vehicle for availability calendar"></select>
+                        </div>
+                        <div id="landing-calendar-widget" class="mini-calendar"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Services / Top Deals (Preserved #services section) -->
+            <section class="services" id="services">
+                <div class="heading">
+                    <span>Best Services</span>
+                    <h1>Explore Our Top Deals <br> From Verified Concierge Hubs</h1>
+                </div>
+                <div id="landing-deals-container" class="services-container"></div>
+            </section>
+
+            <!-- About Us (Preserved #about section) -->
+            <section class="about alt-bg" id="about">
+                <div class="heading">
+                    <span>About Us</span>
+                    <h1>Crafted for Automotive Connoisseurs</h1>
+                </div>
+                <div class="about-container">
+                    <div class="about-img">
+                        <img src="https://i.postimg.cc/KjtmmbFC/about.png" alt="About Drive Elite Showcase">
+                    </div>
+                    <div class="about-text">
+                        <span>Our Heritage</span>
+                        <p>We are passionate about pairing discerning drivers and riders with extraordinary machines. Whether you require an executive sedan for corporate travel, a supercar for a coastal escape, or a championship motorcycle for mountain twisties, DRIVE ELITE delivers precision and poise.</p>
+                        <p>Every vehicle in our fleet undergoes rigorous mechanical certification, detailing, and telemetry verification—backed by seamless digital contracts, verified customer reviews, and real-time fleet logistics.</p>
+                        <div class="about-actions">
+                            <button type="button" class="btn btn-gold" data-route="catalog">Explore Full Inventory</button>
+                            <button type="button" class="btn btn-outline" data-scroll="contact">Speak With Concierge</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Customer Testimonials & Reviews (Preserved #reviews section) -->
+            <section class="reviews" id="reviews">
+                <div class="heading">
+                    <span>Verified Testimonials</span>
+                    <h1>What Our Drivers &amp; Riders Say</h1>
+                </div>
+                <div id="landing-rating-summary" class="rating-summary-bar glass-card"></div>
+                <div id="landing-reviews-container" class="reviews-container"></div>
+                <div class="reviews-cta">
+                    <button type="button" class="btn-outline" id="btn-write-review-landing"><i class="ri-quill-pen-line"></i> Share Your Experience</button>
+                </div>
+            </section>
+
+            <!-- Frequently Asked Questions -->
+            <section class="faq-section alt-bg" id="faq">
+                <div class="heading">
+                    <span>Concierge Knowledge Base</span>
+                    <h1>Frequently Asked Questions</h1>
+                </div>
+                <div id="landing-faq-list" class="faq-list"></div>
+            </section>
+
+            <!-- Contact & Support -->
+            <section class="contact-section" id="contact">
+                <div class="heading">
+                    <span>Direct Concierge</span>
+                    <h1>Contact &amp; Support Center</h1>
+                </div>
+                <div class="contact-grid">
+                    <div class="contact-info glass-card">
+                        <h3>24/7 Concierge Desk</h3>
+                        <p>Need custom fleet delivery, corporate accounts, or immediate roadside help? Reach our team anytime.</p>
+                        <ul class="contact-list">
+                            <li><i class="ri-phone-line"></i> <span>+1 (800) 555-ELITE (24/7 Dispatch)</span></li>
+                            <li><i class="ri-mail-send-line"></i> <span>concierge@driveelite.luxury</span></li>
+                            <li><i class="ri-map-pin-2-line"></i> <span>Downtown Flagship Lounge • Airport Terminal VIP</span></li>
+                            <li><i class="ri-time-line"></i> <span>Open 24 Hours / 365 Days</span></li>
+                        </ul>
+                        <button type="button" class="btn-outline" id="contact-sos-btn"><i class="ri-alarm-warning-line"></i> Open Emergency Assistance</button>
+                    </div>
+                    <form id="contact-support-form" class="contact-form glass-card">
+                        <h3>Send a Support Request</h3>
+                        <div class="form-row-2">
+                            <div class="field-group">
+                                <label for="contact-name">Full Name</label>
+                                <input type="text" id="contact-name" required placeholder="Elena Vance">
+                            </div>
+                            <div class="field-group">
+                                <label for="contact-email">Email Address</label>
+                                <input type="email" id="contact-email" required placeholder="elena@example.com">
+                            </div>
+                        </div>
+                        <div class="field-group">
+                            <label for="contact-topic">Inquiry Topic</label>
+                            <select id="contact-topic">
+                                <option value="Booking Assistance">Booking Assistance</option>
+                                <option value="Chauffeur / Corporate">Corporate &amp; Concierge Delivery</option>
+                                <option value="Bike Gear & Helmet">Bike Gear &amp; Helmet Sizing</option>
+                                <option value="Billing & Deposit">Billing &amp; Deposit Inquiry</option>
+                                <option value="Vehicle Feedback">Vehicle Feedback / Complaint</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label for="contact-message">Message</label>
+                            <textarea id="contact-message" rows="4" required placeholder="Tell us how we can tailor your journey..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-gold">Submit Support Ticket <i class="ri-send-plane-fill"></i></button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Newsletter (Preserved .newsletter section) -->
+            <section class="newsletter">
+                <div class="newsletter-inner">
+                    <span>Private Invitations</span>
+                    <h2>Subscribe to DRIVE ELITE Dispatch</h2>
+                    <p>Receive early access to newly arrived supercars, seasonal superbikes, and member-only promo codes.</p>
+                    <form id="newsletter-form" class="box">
+                        <input type="email" id="newsletter-email" placeholder="Enter your email address" required>
+                        <button type="submit" class="btn">Subscribe</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <!-- ===================== VIEW: VEHICLE CATALOGUE ===================== -->
+        <div id="view-catalog" class="app-view">
+            <div class="page-shell">
+                <div class="page-banner glass-card">
+                    <div>
+                        <span class="eyebrow">CURATED INVENTORY</span>
+                        <h1>Cars &amp; Bikes Catalogue</h1>
+                        <p>Filter by vehicle class, performance specs, fuel type, transmission, seating, and real-time availability.</p>
+                    </div>
+                    <div class="catalog-type-switch">
+                        <button type="button" class="tab-btn active" data-cat-type="all">All Fleet</button>
+                        <button type="button" class="tab-btn" data-cat-type="car"><i class="ri-roadster-line"></i> Cars</button>
+                        <button type="button" class="tab-btn" data-cat-type="bike"><i class="ri-motorbike-line"></i> Bikes</button>
+                    </div>
+                </div>
+
+                <div class="catalog-layout">
+                    <!-- Filters Sidebar -->
+                    <aside class="catalog-filters glass-card" id="catalog-filters-panel">
+                        <div class="filter-head">
+                            <h3><i class="ri-equalizer-line"></i> Refine Fleet</h3>
+                            <button type="button" id="btn-reset-filters" class="text-link">Reset All</button>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="cat-search-input">Search Vehicle</label>
+                            <input type="search" id="cat-search-input" placeholder="Porsche, Ducati, Civic...">
+                        </div>
+
+                        <div class="field-group">
+                            <label for="cat-category-select">Category</label>
+                            <select id="cat-category-select"></select>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="cat-brand-select">Brand</label>
+                            <select id="cat-brand-select"></select>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="cat-max-price">Max Daily Price (INR): <strong id="cat-price-label">₹85,000</strong></label>
+                            <input type="range" id="cat-max-price" min="2500" max="85000" step="500" value="85000">
+                        </div>
+
+                        <div class="field-group">
+                            <label for="cat-fuel-select">Fuel Type</label>
+                            <select id="cat-fuel-select"></select>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="cat-trans-select">Transmission</label>
+                            <select id="cat-trans-select"></select>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="cat-seats-select">Seating Capacity</label>
+                            <select id="cat-seats-select">
+                                <option value="all">Any Seating</option>
+                                <option value="1">1 Seat (Solo)</option>
+                                <option value="2">2 Seats</option>
+                                <option value="4">4 Seats</option>
+                                <option value="5">5+ Seats</option>
+                            </select>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="cat-avail-select">Availability</label>
+                            <select id="cat-avail-select">
+                                <option value="all">All Statuses</option>
+                                <option value="Available">Available Now</option>
+                                <option value="Rented">Currently Rented</option>
+                                <option value="Maintenance">Under Maintenance</option>
+                            </select>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="cat-location-select">Location Hub</label>
+                            <select id="cat-location-select"></select>
+                        </div>
+                    </aside>
+
+                    <!-- Catalog Results -->
+                    <div class="catalog-results">
+                        <div class="catalog-toolbar glass-card">
+                            <div class="results-meta">
+                                <button type="button" class="btn-outline mobile-filter-toggle" id="btn-toggle-filters"><i class="ri-filter-3-line"></i> Filters</button>
+                                <span id="catalog-count-label">Showing 0 vehicles</span>
+                            </div>
+                            <div class="toolbar-right">
+                                <label for="cat-sort-select" class="sr-only">Sort vehicles</label>
+                                <select id="cat-sort-select">
+                                    <option value="featured">Sort: Featured &amp; Popular</option>
+                                    <option value="price-asc">Price: Low to High</option>
+                                    <option value="price-desc">Price: High to Low</option>
+                                    <option value="rating-desc">Rating: Highest First</option>
+                                    <option value="year-desc">Newest Model Year</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="catalog-grid" class="vehicle-grid"></div>
+
+                        <div class="catalog-pagination">
+                            <button type="button" id="btn-load-more" class="btn-outline hidden">Load More Vehicles</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== VIEW: DYNAMIC VEHICLE DETAILS ===================== -->
+        <div id="view-vehicle-details" class="app-view">
+            <div class="page-shell" id="vehicle-details-container"></div>
+        </div>
+
+        <!-- ===================== VIEW: COMPARE VEHICLES ===================== -->
+        <div id="view-compare" class="app-view">
+            <div class="page-shell">
+                <div class="page-banner glass-card">
+                    <div>
+                        <span class="eyebrow">SIDE-BY-SIDE ANALYTICS</span>
+                        <h1>Compare Vehicles</h1>
+                        <p>Evaluate performance, pricing tiers, deposits, and specifications across up to 3 vehicles.</p>
+                    </div>
+                    <button type="button" class="btn-outline" id="btn-clear-compare"><i class="ri-delete-bin-line"></i> Clear Comparison</button>
+                </div>
+                <div id="compare-container" class="compare-wrapper glass-card"></div>
+            </div>
+        </div>
+
+        <!-- ===================== VIEW: SMART 11-STEP BOOKING ===================== -->
+        <div id="view-booking" class="app-view">
+            <div class="page-shell">
+                <div class="page-banner glass-card">
+                    <div>
+                        <span class="eyebrow">CONCIERGE RESERVATION ENGINE</span>
+                        <h1>Smart Vehicle Booking</h1>
+                        <p>Complete your 11-step reservation with real-time conflict verification and itemized pricing.</p>
+                    </div>
+                    <button type="button" class="btn-outline" data-route="catalog"><i class="ri-arrow-left-line"></i> Back to Fleet</button>
+                </div>
+                <div id="booking-engine-root"></div>
+            </div>
+        </div>
+
+        <!-- ===================== VIEW: USER DASHBOARD ===================== -->
+        <div id="view-dashboard" class="app-view">
+            <div class="page-shell dashboard-shell" id="user-dashboard-root"></div>
+        </div>
+
+        <!-- ===================== VIEW: ADMIN CONTROL CENTER ===================== -->
+        <div id="view-admin" class="app-view">
+            <div class="page-shell dashboard-shell" id="admin-dashboard-root"></div>
+        </div>
+    </main>
+
+    <!-- Floating Compare Dock -->
+    <div id="compare-dock" class="compare-dock glass-card hidden">
+        <div class="compare-dock-info">
+            <i class="ri-scales-3-line"></i>
+            <span><strong id="dock-compare-count">0</strong>/3 selected for comparison</span>
+        </div>
+        <div class="compare-dock-actions">
+            <button type="button" class="btn-gold-sm" data-route="compare">Compare Now</button>
+            <button type="button" class="icon-btn-sm" id="dock-compare-clear" title="Clear"><i class="ri-close-line"></i></button>
+        </div>
+    </div>
+
+    <!-- Premium Footer (Preserves .copyright + expands commercial footer) -->
+    <footer class="site-footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="#home" class="logo" data-route="landing">
+                    <img src="https://i.postimg.cc/gcZdykyW/jeep.png" alt="Drive Elite Logo">
+                    <span class="brand-title">DRIVE <strong>ELITE</strong></span>
+                </a>
+                <p>Premier automotive and superbike concierge platform delivering inspected luxury mobility across executive hubs.</p>
+                <div class="social">
+                    <a href="#facebook" aria-label="Facebook" data-social="facebook"><i class="ri-facebook-fill"></i></a>
+                    <a href="#x" aria-label="X / Twitter" data-social="x"><i class="ri-twitter-x-line"></i></a>
+                    <a href="#instagram" aria-label="Instagram" data-social="instagram"><i class="ri-instagram-line"></i></a>
+                    <a href="#youtube" aria-label="YouTube" data-social="youtube"><i class="ri-youtube-line"></i></a>
+                </div>
+            </div>
+            <div>
+                <h4>Fleet Categories</h4>
+                <ul>
+                    <li><a href="#/catalog" data-catalog-filter="car">Luxury &amp; Sports Cars</a></li>
+                    <li><a href="#/catalog" data-catalog-filter="bike">Superbikes &amp; Cruisers</a></li>
+                    <li><a href="#/catalog" data-catalog-cat="Electric">Electric Mobility</a></li>
+                    <li><a href="#/compare" data-route="compare">Vehicle Comparison</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Client Services</h4>
+                <ul>
+                    <li><a href="#/dashboard" data-route="dashboard">Customer Dashboard</a></li>
+                    <li><a href="#/book" data-route="booking">Smart Booking Engine</a></li>
+                    <li><a href="#offers" data-scroll="offers">VIP Offers &amp; Coupons</a></li>
+                    <li><a href="#faq" data-scroll="faq">Rental Policies &amp; FAQ</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Platform &amp; Admin</h4>
+                <ul>
+                    <li><a href="#/admin" id="footer-admin-link">Admin Control Center</a></li>
+                    <li><a href="#backend" id="footer-backend-link">Supabase Integration</a></li>
+                    <li><a href="#sos" id="footer-sos-link">24/7 Emergency Dispatch</a></li>
+                    <li><a href="#contact" data-scroll="contact">Support Tickets</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&#169; 2026 <span>DRIVE ELITE</span> • Upgraded from <span>ULTRA CODE</span> • All rights reserved</p>
+            <div class="footer-legal">
+                <span>Platinum Silver &amp; Royal Blue Concierge • INR</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================== GLOBAL MODALS ===================== -->
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+        <div class="modal-card glass-card">
+            <button type="button" class="modal-close" id="close-auth-modal" aria-label="Close"><i class="ri-close-line"></i></button>
+            <div class="modal-brand">
+                <span class="eyebrow">ACCESS CONTROL</span>
+                <h2 id="auth-modal-title">Welcome to DRIVE ELITE</h2>
+            </div>
+
+            <div class="auth-tabs" id="auth-mode-tabs">
+                <button type="button" class="tab-btn active" data-auth-tab="signin">User Login</button>
+                <button type="button" class="tab-btn" data-auth-tab="signup">Register</button>
+                <button type="button" class="tab-btn" data-auth-tab="admin">Admin Login</button>
+                <button type="button" class="tab-btn" data-auth-tab="forgot">Reset</button>
+            </div>
+
+            <div id="auth-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Generic Utility Modal (Invoices, Checklists, Forms, Backend Config, SOS) -->
+    <div id="utility-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="utility-modal-title">
+        <div class="modal-card modal-lg glass-card">
+            <button type="button" class="modal-close" id="close-utility-modal" aria-label="Close"><i class="ri-close-line"></i></button>
+            <div class="modal-brand">
+                <h2 id="utility-modal-title">Details</h2>
+            </div>
+            <div id="utility-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Stack -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+</body>
+</html>

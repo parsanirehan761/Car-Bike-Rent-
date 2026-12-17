@@ -1,0 +1,22 @@
+{
+  "name": "DRIVE ELITE — Luxury Cars & Bikes Rental",
+  "short_name": "DRIVE ELITE",
+  "description": "Premium Cars & Bikes Rental Management Platform featuring curated supercars, executive sedans, and superbikes.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F4F6F8",
+  "theme_color": "#183B63",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://i.postimg.cc/gcZdykyW/jeep.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://i.postimg.cc/gcZdykyW/jeep.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
